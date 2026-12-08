@@ -15,8 +15,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SA_GPU = os.path.join(HERE, "sa_gpu")
-OUT = os.path.join(ROOT, "data", "gpu")
+# 別の実装（CUDA 版 gpu/cuda/sa_cuda など、同じ引数・同じ出力）は環境変数で: SA_BIN・SA_OUT・SA_RS（JSON の {"a": [...], ...}）
+SA_GPU = os.path.abspath(os.environ.get("SA_BIN", os.path.join(HERE, "sa_gpu")))
+OUT = os.path.abspath(os.environ.get("SA_OUT", os.path.join(ROOT, "data", "gpu")))
 REPS = 2
 
 CASES = [
@@ -27,6 +28,7 @@ ENGINES = {
     "a": [1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144],
     "b": [4096, 16384, 32768, 65536, 131072, 262144, 524288, 1048576],
 }
+ENGINES = json.loads(os.environ["SA_RS"]) if "SA_RS" in os.environ else ENGINES
 
 
 def sched(d, T0, T1, sweeps, path):
@@ -46,7 +48,7 @@ def run(eng, g, s, R):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    subprocess.run(["make", "-s", "-C", HERE], check=True)
+    subprocess.run(["make", "-s", "-C", os.path.dirname(SA_GPU)], check=True)
     res = []
     for name, graph, d, n, (T0, T1) in CASES:
         g = os.path.join(ROOT, graph)

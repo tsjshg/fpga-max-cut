@@ -31,3 +31,6 @@ data/m5/
 gpu/sa_gpu
 gpu/sa_gpu_metal.h
 data/gpu/
+# CUDA 版（DGX Spark で焼く）と Spark の測定結果
+gpu/cuda/sa_cuda
+data/spark/

@@ -52,6 +52,12 @@ Random 4-regular graph, n = 1024 (2048 edges), 1000 sweeps per run. All numbers 
   that count each replica is slow on the GPU (about 100 ns per vertex vs 48 ns on the M4 CPU), so in
   time to target the GPU is 1.6–2.6× slower than the M4 CPU (3.7 s for G50 at 5872). Details in
   [`docs/gpu.md`](docs/gpu.md).
+- **Bonus: an NVIDIA DGX Spark (GB10).** The same code on its 20-core Arm CPU, plus a CUDA port of
+  the GPU version (`gpu/cuda/`, also bit-identical). Its GPU hits 3.3 × 10¹¹ trials/s (11× the M4
+  CPU, 48× the FPGA, limited by memory bandwidth), but in time to target its CPU wins everywhere:
+  1.6–1.75× faster than the M4 CPU and 3.3–6.6× faster than the FPGA (1.25 s for G50 at 5872).
+  With replica exchange on that CPU, G50 at 5876 takes 1.77 s. Details in
+  [`docs/spark.md`](docs/spark.md).
 - **Energy per trial has not been measured yet.** The board draws a few watts and the Mac mini a
   few tens of watts under load, so the comparison may come out differently there.
 

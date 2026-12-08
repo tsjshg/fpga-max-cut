@@ -21,8 +21,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SA_GPU = os.path.join(HERE, "sa_gpu")
-OUT = os.path.join(ROOT, "data", "gpu")
+# 別の実装（CUDA 版 gpu/cuda/sa_cuda など、同じ引数・同じ出力）は環境変数で: SA_BIN・SA_OUT・SA_RS（JSON の {"a": [...], ...}）
+SA_GPU = os.path.abspath(os.environ.get("SA_BIN", os.path.join(HERE, "sa_gpu")))
+OUT = os.path.abspath(os.environ.get("SA_OUT", os.path.join(ROOT, "data", "gpu")))
 M4 = os.path.join(ROOT, "data", "m4")
 
 GRAPHS = {"rr1024": "data/rr_n1024_d4_s1.adj", "G48": "data/gset/G48.adj", "G49": "data/gset/G49.adj",
@@ -30,6 +31,7 @@ GRAPHS = {"rr1024": "data/rr_n1024_d4_s1.adj", "G48": "data/gset/G48.adj", "G49"
 TEMPS = {"rr1024": (0.8, 0.2), "G48": (1.0, 0.4), "G49": (1.0, 0.4), "G50": (1.0, 0.4)}
 RS = {"a": [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536],
       "b": [1024, 4096, 16384, 32768, 65536, 131072, 262144]}
+RS = json.loads(os.environ["SA_RS"]) if "SA_RS" in os.environ else RS
 MAX_RUN = 600.0  # これより長く見積もられる実行はしない（秒）
 
 
@@ -50,7 +52,7 @@ def run(eng, g, s, R, targets=()):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    subprocess.run(["make", "-s", "-C", HERE], check=True)
+    subprocess.run(["make", "-s", "-C", os.path.dirname(SA_GPU)], check=True)
     m4 = json.load(open(os.path.join(M4, "m4.json")))
     names = sorted({r["name"] for r in m4}, key=list(GRAPHS).index)
 
