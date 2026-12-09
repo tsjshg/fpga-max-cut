@@ -889,6 +889,30 @@
     焼きなましどうしと同じくらいの差に戻りました。M4 の中でも交換法は焼きなましの 6.2 倍速く、交換法の効き目はどちらの機械でも同じでした。
     交換の仕組みのぶん資源が増え、FPGA のレーンは 56 から 48 に減っています。
   </p>
+  <h3>GPU と、もっと大きな機械でも回す</h3>
+  <p>
+    同じ探索をビット単位で同じに行う GPU 版も作り、M4 の GPU（Metal）と、借りた NVIDIA DGX Spark（GB10：Arm の CPU 20 コア＋GPU、メモリは共有）で測りました。
+    Spark の CPU は M4 と同じ <code>sa_fast.c</code>・<code>pt_fast.c</code> を焼き直しただけ、GPU 版は Metal 版を CUDA に移したものです（実測、
+    <a href="https://github.com/tsjshg/fpga-max-cut/blob/main/docs/gpu.md">M4 の GPU</a>・<a href="https://github.com/tsjshg/fpga-max-cut/blob/main/docs/spark.md">DGX Spark</a> の詳しい表）。
+  </p>
+  <div class="tbl-scroll">
+  <table>
+    <thead><tr><th>機械</th><th>試行/秒（n = 1024）</th><th>G50・5872 の TTS99</th><th>G50・5876 の TTS99</th></tr></thead>
+    <tbody>
+      <tr><td>FPGA 56 レーン</td><td>7.0 × 10<sup>9</sup></td><td>8.1 s</td><td>67 s（交換法 10.1 s）</td></tr>
+      <tr><td>M4 CPU 10 コア</td><td>3.0 × 10<sup>10</sup></td><td>2.0 s</td><td>16.3 s（交換法 2.6 s）</td></tr>
+      <tr><td>M4 GPU</td><td>9.6 × 10<sup>10</sup></td><td>3.7 s</td><td>—</td></tr>
+      <tr><td>Spark GPU</td><td><strong>3.3 × 10<sup>11</sup></strong></td><td>2.0 s</td><td>19.7 s</td></tr>
+      <tr class="hit"><td>Spark CPU 20 コア</td><td>6.7 × 10<sup>10</sup></td><td><strong>1.25 s</strong>（交換法 0.85 s）</td><td>10.4 s（交換法 <strong>1.77 s</strong>）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>
+    試行/秒の最高は Spark の GPU で、FPGA の 48 倍です（塗り分けの読み書きでメモリ帯域が埋まって頭打ち）。ところが<b>到達時間ではどの目標でも Spark の CPU がいちばん速く</b>、
+    同じ機械の GPU より 1.5〜1.9 倍、M4 の CPU より 1.6〜1.75 倍速くなりました。ここの目標に要るレプリカは数本〜2,048 本で、GPU が試行/秒を出すには数万〜数百万本が要ります。
+    レプリカが少ないと GPU の 1 本は遅く（1 頂点 66 ns）、Spark の CPU は 1,280 本を 1 頂点 29 ns で進めます。
+    FPGA と比べると、Spark の CPU は 3.3〜6.6 倍速く、いちばん難しい 5876 は交換法で FPGA の焼きなましの 38 倍速い 1.77 秒でした。
+  </p>
   <p>
     これからは次のことを確かめます。
   </p>
